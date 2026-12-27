@@ -42,7 +42,7 @@
   background: var(--paper-raised); border: 1px solid var(--line);
   border-radius: 13px; padding: 10px 13px; color: var(--ink-faint); margin-bottom: 12px;
 }
-.search input { flex: 1; border: none; background: none; outline: none; color: var(--ink); }
+.search input { min-width: 0; flex: 1; border: none; background: none; outline: none; color: var(--ink); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
 .chips button {
@@ -58,9 +58,9 @@
 /* ---------- library grid ---------- */
 .grid {
   display: grid; gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, (100% - 16px) / 2), 1fr));
 }
-.card { text-align: left; display: flex; flex-direction: column; gap: 3px; }
+.card { min-width: 0; overflow-wrap: anywhere; text-align: left; display: flex; flex-direction: column; gap: 3px; }
 .card strong { font-family: var(--serif); font-size: calc(15px * var(--ui-scale, 1)); line-height: 1.3; margin-top: 9px; }
 .card small { color: var(--ink-soft); font-size: calc(12.5px * var(--ui-scale, 1)); }
 .card em { color: var(--ink-faint); font-size: calc(11.5px * var(--ui-scale, 1)); font-style: normal; }
@@ -329,13 +329,13 @@ input[type='range'] { width: 100%; accent-color: var(--indigo); }
 .cover img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .library-tools { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 .theme-select { max-width: 128px; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink); font: inherit; font-size: calc(12px * var(--ui-scale, 1)); }
-.library-status { display: flex; align-items: center; gap: 8px; color: var(--ink-faint); font-size: calc(12px * var(--ui-scale, 1)); margin: 0 0 15px; }
-.library-status > span { flex-shrink: 0; }
-.library-sort { margin-inline-start: auto; min-width: 0; max-width: 65%; min-height: 44px; font: inherit; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-overflow: ellipsis; }
-.library-status button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; min-height: 44px; color: var(--ink-soft); }
+.library-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-faint); font-size: calc(12px * var(--ui-scale, 1)); margin: 0 0 15px; }
+.library-status > span { flex-shrink: 0; margin-inline-end: auto; color: var(--ink-soft); }
+.library-sort, .year-picker select { min-width: 0; max-width: 100%; min-height: 44px; font: inherit; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-overflow: ellipsis; }
+.library-status > button:not(.year-trigger) { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; min-height: 44px; color: var(--ink-soft); }
 .spinning { animation: rotate 1s linear infinite; }
 @keyframes rotate { to { transform: rotate(360deg); } }
-@media (max-width: 360px) { .masthead h1 { font-size: calc(30px * var(--ui-scale, 1)); } .theme-select { max-width: 104px; } }
+@media (max-width: 360px) { .masthead h1 { font-size: min(11vw, calc(30px * var(--ui-scale, 1))); } .theme-select { max-width: 104px; } }
 @media (prefers-reduced-motion: reduce) { .spinning { animation: none; } }
 .update-prompt { display: flex; gap: 14px; margin: 12px 0 24px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
 .update-prompt > svg { flex-shrink: 0; margin-top: 2px; color: var(--indigo); }
@@ -415,3 +415,38 @@ input[type='range'] { width: 100%; accent-color: var(--indigo); }
 .epub-mail label { display: grid; gap: .35rem; }
 .epub-mail input { width: 100%; min-width: 0; }
 .epub-mail button { justify-self: start; }
+/* The calendar stays beside the sort control; the dates themselves live in a sheet. */
+.library-status .sheet { color: var(--ink); }
+.library-status .year-trigger {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  color: var(--ink-soft); padding: 6px 10px; background: var(--paper-raised);
+  border: 1px solid var(--line); border-radius: 10px; font-variant-numeric: tabular-nums;
+}
+.library-status .year-trigger[data-active="true"], .year-picker .year-periods button[aria-pressed="true"] {
+  background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); font-weight: 600;
+}
+.book-year { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.year-picker { padding-top: 12px; font-size: calc(15px * var(--ui-scale, 1)); }
+.year-periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 8px; }
+.year-periods button {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border-radius: 12px; min-height: 46px; background: var(--paper-raised);
+  padding: 8px 12px; border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+}
+.year-periods button:first-child { grid-column: 1 / -1; }
+.year-periods button span:last-child { font-size: .85em; color: var(--ink-soft); }
+.year-picker select { margin-top: 14px; width: 100%; }
+.year-picker p { font-size: .87em; margin: 10px 0 0; color: var(--ink-soft); }
+.reset-years { display: block; margin: 4px auto 0; color: var(--indigo); text-decoration: underline; min-height: 44px; }
+@media (max-width: 540px) {
+  .library-status { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 40px; gap: 6px; }
+  .library-status > button:not(.year-trigger) { min-width: 40px; }
+  .library-status .year-trigger { padding-inline: 8px; }
+  .library-status[data-large="true"] { grid-template-columns: auto 1fr 40px; }
+  .library-status[data-large="true"] .year-trigger { grid-column: 2 / -1; justify-self: end; }
+  .library-status[data-large="true"] .library-sort { grid-column: 1 / 3; }
+}
+@media (max-width: 385px) {
+  .library-status[data-large="false"] { grid-template-columns: auto minmax(0, 1fr) 40px; }
+  .library-status[data-large="false"] > span { grid-column: 1 / -1; }
+}

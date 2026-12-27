@@ -52,7 +52,8 @@ export interface UICopy {
   books: string
   refreshLibrary: string
   sortBooks: string
-  librarySort: Record<'recent' | 'added' | 'title' | 'author', string>
+  librarySort: Record<import('./lib/settings').LibrarySort, string>
+  years: Record<'all' | 'title' | 'bce' | 'before' | 'undated' | 'exact' | 'hint' | 'circa' | 'edition', string>
   theme: string
   themePaper: string
   themeNight: string
@@ -134,7 +135,8 @@ const en: UICopy = {
   books: 'books',
   refreshLibrary: 'Refresh library',
   sortBooks: 'Sort books',
-  librarySort: { recent: 'Recently read', added: 'Newest added', title: 'Title', author: 'Author' },
+  librarySort: { recent: 'Recently read', added: 'Recently added', oldest: 'Year · oldest', newest: 'Year · newest', title: 'Title', author: 'Author' },
+  years: { all: 'All years', title: 'Filter by year', bce: 'BCE', before: '{n} BCE', undated: 'Undated', exact: 'Choose a year', hint: '“c.” marks an approximate date. “ed.” gives the year of the source edition.', circa: 'c. {n}', edition: '{n} ed.' },
   theme: 'Theme',
   themePaper: 'Light',
   themeNight: 'Dark',
@@ -219,7 +221,8 @@ const zhHans: UICopy = {
   books: '本书',
   refreshLibrary: '刷新书库',
   sortBooks: '书籍排序',
-  librarySort: { recent: '最近阅读', added: '最新加入', title: '书名', author: '作者' },
+  librarySort: { recent: '最近阅读', added: '最新加入', oldest: '年份从早到晚', newest: '年份从晚到早', title: '书名', author: '作者' },
+  years: { all: '全部年份', title: '按年份筛选', bce: '公元前', before: '公元前{n}年', undated: '年代不详', exact: '选择具体年份', hint: '按作品成书或出版年份排列。约数标有“约”，所据版本的年份标有“版”。', circa: '约{n}', edition: '{n}版' },
   theme: '主题',
   themePaper: '纸色',
   themeNight: '夜间',
@@ -302,7 +305,8 @@ const zhHant: UICopy = {
   books: '本書',
   refreshLibrary: '重新整理書庫',
   sortBooks: '書籍排序',
-  librarySort: { recent: '最近閱讀', added: '最新加入', title: '書名', author: '作者' },
+  librarySort: { recent: '最近閱讀', added: '最新加入', oldest: '年份從早到晚', newest: '年份從晚到早', title: '書名', author: '作者' },
+  years: { all: '全部年份', title: '按年份篩選', bce: '西元前', before: '西元前{n}年', undated: '年代不詳', exact: '選擇確切年份', hint: '依作品成書或出版年份排列。概略年份標有「約」，所據版本的年份標有「版」。', circa: '約{n}', edition: '{n}版' },
   theme: '主題',
   themePaper: '紙色',
   themeNight: '夜間',
@@ -387,7 +391,8 @@ const ja: UICopy = {
   books: '冊',
   refreshLibrary: 'ライブラリを更新',
   sortBooks: '本の並び順',
-  librarySort: { recent: '最近読んだ順', added: '追加が新しい順', title: 'タイトル順', author: '著者順' },
+  librarySort: { recent: '最近読んだ順', added: '追加が新しい順', oldest: '年代の古い順', newest: '年代の新しい順', title: 'タイトル順', author: '著者順' },
+  years: { all: 'すべての年代', title: '年代で絞り込む', bce: '紀元前', before: '紀元前{n}年', undated: '年代不明', exact: '年を選ぶ', hint: '作品の成立年または刊行年を表示します。推定年には「頃」、底本の刊行年には「版」が付きます。', circa: '{n}頃', edition: '{n}年版' },
   theme: 'テーマ',
   themePaper: '紙',
   themeNight: '夜',

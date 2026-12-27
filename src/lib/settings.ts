@@ -14,7 +14,7 @@ const SETTINGS_KEY = 'bunko.settings.v1'
 const PLACE_KEY = 'bunko.place.v1'
 const UI_KEY = 'bunko.ui.v1'
 const LIBRARY_KEY = 'bunko.library.v1'
-export const LIBRARY_SORTS = ['recent', 'added', 'title', 'author'] as const
+export const LIBRARY_SORTS = ['recent', 'added', 'oldest', 'newest', 'title', 'author'] as const
 export type LibrarySort = typeof LIBRARY_SORTS[number]
 
 export async function loadLibrarySort(): Promise<LibrarySort> {

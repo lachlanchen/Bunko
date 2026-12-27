@@ -24,6 +24,9 @@ export interface BookRow {
   edition?: 'multilingual' | 'original-only'
   /** First publication in Bunko's catalog, never the last content refresh. */
   addedAt?: string
+  /** Historical year, negative for BCE. No year zero. */
+  publicationYear?: number
+  approximateYear?: boolean
   /** Optional display boundaries. Chapter data and passage IDs stay stable. */
   sentenceSha256?: string
 }

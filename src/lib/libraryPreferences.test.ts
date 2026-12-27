@@ -10,6 +10,10 @@ it('persists sorting independently of language and validates unknown old values'
   expect(await loadLibrarySort()).toBe('recent')
   await saveLibrarySort('added'); await saveUI({ language: 'ja' })
   expect(await loadLibrarySort()).toBe('added')
+  for (const order of ['oldest', 'newest'] as const) {
+    await saveLibrarySort(order)
+    expect(await loadLibrarySort()).toBe(order)
+  }
   values.set('bunko.library.v1', '{"sort":"unknown"}')
   expect(await loadLibrarySort()).toBe('recent')
 })

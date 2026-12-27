@@ -37,6 +37,8 @@ import {
   saveUI,
   loadLibrarySort, saveLibrarySort, LIBRARY_SORTS, type LibrarySort,
 } from './lib/settings'
+import { BookYear, LibraryYears } from './components/YearFilter'
+import { matchesYear, type YearFilter } from './lib/bookYear'
 import { orderBooks } from './lib/libraryOrder'
 import { DocumentAgent } from './components/DocumentAgent'
 import { BookCompanion } from './components/BookCompanion'
@@ -82,6 +84,7 @@ export default function App() {
   const [view, setView] = useState<View>(() => ['success', 'cancel', 'return'].includes(new URLSearchParams(window.location.search).get('billing') ?? '') ? 'cloud' : 'library')
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
+  const [yearFilter, setYearFilter] = useState<YearFilter>('all')
   const [librarySort, setLibrarySort] = useState<LibrarySort>('recent')
   const [meta, setMeta] = useState<BookMeta | null>(null)
   const [places, setPlaces] = useState<Record<string, Place>>({})
@@ -163,17 +166,21 @@ export default function App() {
     })
   }, [])
 
-  const books = useMemo(() => {
+  const shelf = useMemo(() => {
     const all = index?.books ?? []
     const text = query.trim().toLowerCase()
-    return orderBooks(all.filter((book) => {
+    return all.filter((book) => {
       if (filter === 'device' && !onDevice[book.id]) return false
       if (filter !== 'all' && filter !== 'device' && categoryOf(book) !== filter) return false
       if (!text) return true
       const haystack = [book.id, book.author, ...Object.values(book.title), bookDisplayTitle(book, ui).text].join(' ').toLowerCase()
       return haystack.includes(text)
-    }), librarySort, places, ui)
-  }, [index, filter, query, onDevice, librarySort, places, ui])
+    })
+  }, [index, filter, query, onDevice, ui])
+
+  const books = useMemo(() => orderBooks(
+    shelf.filter(book => matchesYear(book, yearFilter)), librarySort, places, ui,
+  ), [shelf, yearFilter, librarySort, places, ui])
 
   const openBook = useCallback(
     async (book: BookRow) => {
@@ -426,7 +433,7 @@ export default function App() {
                 </p>
                 {meta.author?.name && <p className="book-author">{meta.author.name}</p>}
                 <p className="book-facts">
-                  {meta.chapters.length} {copy.chapters} · {meta.paras.toLocaleString()} {copy.paragraphs} ·{' '}
+                  <BookYear book={row} copy={copy} />{meta.chapters.length} {copy.chapters} · {meta.paras.toLocaleString()} {copy.paragraphs} ·{' '}
                   {(meta.bytes / 1e6).toFixed(1)} MB
                 </p>
                 <p className="book-langs">
@@ -545,8 +552,9 @@ export default function App() {
       )}
       {!index && !indexError && <p className="notice">{copy.loading}…</p>}
 
-      {index && <div className="library-status">
-        <span>{index.count} {copy.books}</span>
+      {index && <div className="library-status" data-large={(settings.interfaceScale ?? 1) > 1.15}>
+        <span aria-live="polite">{books.length} {books.length === 1 && ui === 'en' ? 'book' : copy.books}</span>
+        <LibraryYears books={shelf} copy={copy} value={yearFilter} onChange={setYearFilter} />
         <select className="library-sort" aria-label={copy.sortBooks} value={librarySort} onChange={event => {
           const sort = event.target.value as LibrarySort
           setLibrarySort(sort); void saveLibrarySort(sort)
@@ -565,6 +573,7 @@ export default function App() {
             <strong lang={htmlLanguage(title.lang)} dir={languageDirection(title.lang)}>{title.text}</strong>
             <small>{book.author}</small>
             <em>
+              <BookYear book={book} copy={copy} showUndated={librarySort === 'oldest' || librarySort === 'newest'} />
               {book.chapters} {copy.chapters}
               {onDevice[book.id] ? ` · ${copy.downloaded}` : ''}
             </em>
@@ -572,7 +581,9 @@ export default function App() {
           )
         })}
       </section>
-      {index && !books.length && <p className="notice">{copy.noResults}</p>}
+      {index && !books.length && <p className="notice">{copy.noResults}
+        {yearFilter !== 'all' && <button className="reset-years" type="button" onClick={() => setYearFilter('all')}>{copy.years.all}</button>}
+      </p>}
 
       {settingsSheet}
     </main>

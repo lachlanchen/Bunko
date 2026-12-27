@@ -1,6 +1,7 @@
 import type { BookRow, Place } from '../types'
 import { localizedTitle } from '../../server/title-locale.mjs'
 import type { LibrarySort } from './settings'
+import { compareYears } from './bookYear'
 
 const date = (value?: string) => {
   const time = value ? Date.parse(value) : NaN
@@ -21,6 +22,7 @@ export function orderBooks(books: BookRow[], sort: LibrarySort, places: Record<s
       if (!result) result = Number(Boolean(places[b.id])) - Number(Boolean(places[a.id]))
     }
     if (sort === 'added' || (sort === 'recent' && !result)) result = date(b.addedAt) - date(a.addedAt)
+    if (sort === 'oldest' || sort === 'newest') result = compareYears(a, b, sort === 'newest')
     if (sort === 'author') result = collator.compare(a.author, b.author)
     return result || collator.compare(titles.get(a.id)!, titles.get(b.id)!) || a.id.localeCompare(b.id)
   })
